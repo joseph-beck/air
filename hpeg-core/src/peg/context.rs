@@ -12,6 +12,10 @@ impl Context {
     self.position
   }
 
+  pub fn set_position(&mut self, position: usize) {
+    self.position = position;
+  }
+
   pub fn input(&self) -> String {
     self.input.clone()
   }

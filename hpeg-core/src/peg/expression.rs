@@ -26,8 +26,11 @@ pub struct Choice {
 
 impl Expression for Choice {
   fn evaluate(&self, ctx: &mut Context) -> Result<(), ()> {
+    let position = ctx.position();
+
     for expr in &self.expressions {
       if expr.evaluate(ctx).is_err() {
+        ctx.set_position(position);
         continue;
       }
 
