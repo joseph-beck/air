@@ -58,5 +58,8 @@ jobs:
       - name: Check
         run: cargo check --verbose
 
+      - name: Install cargo-audit
+        run: cargo install cargo-audit --locked
+
       - name: Audit
         run: cargo audit
