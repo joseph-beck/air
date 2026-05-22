@@ -1,3 +1,5 @@
+//! Context
+
 pub struct Context {
   input: String,
   position: usize,
