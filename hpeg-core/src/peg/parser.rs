@@ -1,29 +1,21 @@
 //! Parser
 
-use crate::peg::{context::Context, grammar::Grammar};
+use crate::peg::{context::Context, grammar::Grammar, history::History};
 
-pub struct Parser {
-  grammar: Grammar,
-}
+pub struct Parser {}
 
 impl Parser {
-  pub fn new(grammar: Grammar) -> Self {
-    Self { grammar }
+  pub fn new() -> Self {
+    Self {}
   }
 
-  pub fn parse(&self, input: String, rule_name: String) -> Result<(), ()> {
-    let rule = self.grammar.rule(&rule_name).ok_or(())?;
+  pub fn parse(&self, input: String, rule_name: String, grammar: Grammar) -> Result<(), ()> {
+    let rule = grammar.rule(&rule_name).ok_or(())?;
 
-    let mut ctx = Context::new(input);
+    let history = History::default();
+
+    let mut ctx = Context::new(input, rule_name, &grammar, &history);
 
     rule.expression().evaluate(&mut ctx)
-  }
-}
-
-impl Default for Parser {
-  fn default() -> Self {
-    Self {
-      grammar: Grammar::default(),
-    }
   }
 }

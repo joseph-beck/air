@@ -1,13 +1,30 @@
 //! Context
 
-pub struct Context {
+use crate::peg::{grammar::Grammar, history::History};
+
+pub struct Context<'a> {
   input: String,
   position: usize,
+  choice_depth: usize,
+  current_rule: String,
+  grammar: &'a Grammar,
+  history: &'a History,
 }
 
-impl Context {
-  pub fn new(input: String) -> Self {
-    Self { input, position: 0 }
+impl<'a> Context<'a> {
+  pub fn new(input: String, current_rule: String, grammar: &'a Grammar, history: &'a History) -> Self {
+    Self {
+      input,
+      position: 0,
+      choice_depth: 0,
+      current_rule,
+      grammar,
+      history,
+    }
+  }
+
+  pub fn input(&self) -> String {
+    self.input.clone()
   }
 
   pub fn position(&self) -> usize {
@@ -18,8 +35,36 @@ impl Context {
     self.position = position;
   }
 
-  pub fn input(&self) -> String {
-    self.input.clone()
+  pub fn choice_depth(&self) -> usize {
+    self.choice_depth
+  }
+
+  pub fn set_choice_depth(&mut self, choice_depth: usize) {
+    self.choice_depth = choice_depth;
+  }
+
+  pub fn increment_choice_depth(&mut self) {
+    self.choice_depth += 1;
+  }
+
+  pub fn current_rule(&self) -> String {
+    self.current_rule.clone()
+  }
+
+  pub fn set_current_rule(&mut self, current_rule: String) {
+    self.current_rule = current_rule;
+  }
+
+  pub fn grammar(&self) -> &'a Grammar {
+    self.grammar
+  }
+
+  pub fn history(&self) -> &'a History {
+    self.history
+  }
+
+  pub fn set_history(&mut self, history: &'a History) {
+    self.history = history;
   }
 
   pub fn peek(&self) -> Option<char> {
@@ -43,21 +88,27 @@ mod tests {
 
   #[test]
   fn test_context_new() {
-    let ctx = Context::new("abc".to_string());
+    let grammar = Grammar::default();
+    let history = History::default();
+    let ctx = Context::new("abc".to_string(), "test".to_string(), &grammar, &history);
     assert_eq!(ctx.position(), 0);
     assert_eq!(ctx.input(), "abc".to_string());
   }
 
   #[test]
   fn test_context_peek() {
-    let ctx = Context::new("abc".to_string());
+    let grammar = Grammar::default();
+    let history = History::default();
+    let ctx = Context::new("abc".to_string(), "test".to_string(), &grammar, &history);
 
     assert_eq!(ctx.peek(), Some('a'));
   }
 
   #[test]
   fn test_context_advance() {
-    let mut ctx = Context::new("abc".to_string());
+    let grammar = Grammar::default();
+    let history = History::default();
+    let mut ctx = Context::new("abc".to_string(), "test".to_string(), &grammar, &history);
     assert!(ctx.advance().is_ok());
     assert_eq!(ctx.position(), 1);
 

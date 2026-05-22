@@ -3,6 +3,7 @@ pub enum Artifact {
   Ch(usize, usize, String),
 }
 
+#[derive(Debug, Clone)]
 pub struct History {
   artifacts: Vec<Artifact>,
 }
