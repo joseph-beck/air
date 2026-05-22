@@ -1,6 +1,6 @@
 //! Context
 
-use crate::peg::{grammar::Grammar, history::History};
+use crate::peg::{error::ParserError, grammar::Grammar, history::History};
 
 pub struct Context<'a> {
   input: String,
@@ -12,12 +12,12 @@ pub struct Context<'a> {
 }
 
 impl<'a> Context<'a> {
-  pub fn new(input: String, current_rule: String, grammar: &'a Grammar, history: &'a History) -> Self {
+  pub fn new(input: String, grammar: &'a Grammar, history: &'a History) -> Self {
     Self {
       input,
       position: 0,
       choice_depth: 0,
-      current_rule,
+      current_rule: String::new(),
       grammar,
       history,
     }
@@ -71,14 +71,77 @@ impl<'a> Context<'a> {
     self.input.chars().nth(self.position)
   }
 
-  pub fn advance(&mut self) -> Result<(), ()> {
+  pub fn advance(&mut self) -> Result<(), ParserError> {
     self.position += 1;
 
     if self.position > self.input.len() {
-      return Err(());
+      return Err(ParserError::EndOfInput);
     }
 
     Ok(())
+  }
+}
+
+pub struct ContextBuilder<'a> {
+  input: String,
+  position: usize,
+  choice_depth: usize,
+  current_rule: String,
+  grammar: &'a Grammar,
+  history: &'a History,
+}
+
+impl<'a> ContextBuilder<'a> {
+  pub fn new(grammar: &'a Grammar, history: &'a History) -> Self {
+    Self {
+      input: String::new(),
+      position: 0,
+      choice_depth: 0,
+      current_rule: String::new(),
+      grammar,
+      history,
+    }
+  }
+
+  pub fn input(mut self, input: String) -> Self {
+    self.input = input;
+    self
+  }
+
+  pub fn position(mut self, position: usize) -> Self {
+    self.position = position;
+    self
+  }
+
+  pub fn choice_depth(mut self, choice_depth: usize) -> Self {
+    self.choice_depth = choice_depth;
+    self
+  }
+
+  pub fn current_rule(mut self, current_rule: String) -> Self {
+    self.current_rule = current_rule;
+    self
+  }
+
+  pub fn grammar(mut self, grammar: &'a Grammar) -> Self {
+    self.grammar = grammar;
+    self
+  }
+
+  pub fn history(mut self, history: &'a History) -> Self {
+    self.history = history;
+    self
+  }
+
+  pub fn build(self) -> Context<'a> {
+    Context {
+      input: self.input,
+      position: self.position,
+      choice_depth: self.choice_depth,
+      current_rule: self.current_rule,
+      grammar: self.grammar,
+      history: self.history,
+    }
   }
 }
 
@@ -90,7 +153,7 @@ mod tests {
   fn test_context_new() {
     let grammar = Grammar::default();
     let history = History::default();
-    let ctx = Context::new("abc".to_string(), "test".to_string(), &grammar, &history);
+    let ctx = Context::new("abc".to_string(), &grammar, &history);
     assert_eq!(ctx.position(), 0);
     assert_eq!(ctx.input(), "abc".to_string());
   }
@@ -99,7 +162,7 @@ mod tests {
   fn test_context_peek() {
     let grammar = Grammar::default();
     let history = History::default();
-    let ctx = Context::new("abc".to_string(), "test".to_string(), &grammar, &history);
+    let ctx = Context::new("abc".to_string(), &grammar, &history);
 
     assert_eq!(ctx.peek(), Some('a'));
   }
@@ -108,7 +171,7 @@ mod tests {
   fn test_context_advance() {
     let grammar = Grammar::default();
     let history = History::default();
-    let mut ctx = Context::new("abc".to_string(), "test".to_string(), &grammar, &history);
+    let mut ctx = Context::new("abc".to_string(), &grammar, &history);
     assert!(ctx.advance().is_ok());
     assert_eq!(ctx.position(), 1);
 
