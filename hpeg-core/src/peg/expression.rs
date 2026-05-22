@@ -48,7 +48,7 @@ mod tests {
   use super::*;
 
   #[test]
-  fn test_char() {
+  fn test_char_evaluate() {
     let mut ctx = Context::new("a".to_string());
     let expr = Char { c: 'a' };
 
@@ -61,7 +61,7 @@ mod tests {
   }
 
   #[test]
-  fn test_choice() {
+  fn test_choice_evaluate() {
     let mut ctx = Context::new("a".to_string());
     let expr = Choice {
       expressions: vec![Box::new(Char { c: 'a' }), Box::new(Char { c: 'b' })],

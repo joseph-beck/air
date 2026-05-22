@@ -42,21 +42,21 @@ mod tests {
   use super::*;
 
   #[test]
-  fn test_new() {
+  fn test_context_new() {
     let ctx = Context::new("abc".to_string());
     assert_eq!(ctx.position(), 0);
     assert_eq!(ctx.input(), "abc".to_string());
   }
 
   #[test]
-  fn test_peek() {
+  fn test_context_peek() {
     let ctx = Context::new("abc".to_string());
 
     assert_eq!(ctx.peek(), Some('a'));
   }
 
   #[test]
-  fn test_advance() {
+  fn test_context_advance() {
     let mut ctx = Context::new("abc".to_string());
     assert!(ctx.advance().is_ok());
     assert_eq!(ctx.position(), 1);
