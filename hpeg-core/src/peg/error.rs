@@ -9,6 +9,7 @@ pub enum ParserError {
   FailedToMatchChar(String, String),
   FailedToMatchChoice,
   FailedToMatchSequence,
+  FailedToMatchNot,
   RuleNotFound(String),
 }
 
@@ -23,6 +24,7 @@ impl Display for ParserError {
       ),
       ParserError::FailedToMatchChoice => write!(f, "Failed to match any choice"),
       ParserError::FailedToMatchSequence => write!(f, "Failed to match sequence"),
+      ParserError::FailedToMatchNot => write!(f, "Failed to match not"),
       ParserError::RuleNotFound(rule_name) => write!(f, "Rule not found: {}", rule_name),
     }
   }

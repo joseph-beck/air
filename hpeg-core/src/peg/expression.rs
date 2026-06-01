@@ -77,6 +77,19 @@ impl Expression for Sequence {
   }
 }
 
+pub struct Not {
+  expression: Box<dyn Expression>,
+}
+
+impl Expression for Not {
+  fn evaluate(&self, ctx: &mut Context) -> ParserResult {
+    match self.expression.evaluate(ctx) {
+      Ok(_) => Err(ParserError::FailedToMatchNot),
+      Err(_) => Ok(Tree::new_node("not".to_string(), vec![])),
+    }
+  }
+}
+
 pub struct Named {
   name: String,
 }
@@ -168,18 +181,37 @@ mod tests {
   }
 
   #[test]
+  fn test_not_evaluate() {
+    let grammar = Grammar::new(vec![]);
+    let history = History::default();
+    let mut ctx = Context::new("a".to_string(), &grammar, &history);
+    let expr = Not {
+      expression: Box::new(Char { c: 'a' }),
+    };
+
+    assert!(expr.evaluate(&mut ctx).is_err());
+
+    let mut ctx = Context::new("a".to_string(), &grammar, &history);
+    let expr = Not {
+      expression: Box::new(Char { c: 'b' }),
+    };
+
+    assert!(expr.evaluate(&mut ctx).is_ok());
+  }
+
+  #[test]
   fn test_named_evaluate() {
     let grammar = Grammar::new(vec![]);
     let history = History::default();
     let mut ctx = Context::new("a".to_string(), &grammar, &history);
-    let expr = Named { name: "A".to_string() };
+    let expr = Named { name: "a".to_string() };
 
     assert!(expr.evaluate(&mut ctx).is_err());
 
-    let rule = Rule::new("A".to_string(), Box::new(Char { c: 'a' }));
+    let rule = Rule::new("a".to_string(), Box::new(Char { c: 'a' }));
     let grammar = Grammar::new(vec![rule]);
     let mut ctx = Context::new("a".to_string(), &grammar, &history);
-    let expr = Named { name: "A".to_string() };
+    let expr = Named { name: "a".to_string() };
 
     assert!(expr.evaluate(&mut ctx).is_ok());
   }
