@@ -1,6 +1,9 @@
 //! Parser
 
-use crate::peg::{context::ContextBuilder, error::ParserError, grammar::Grammar, history::History};
+use crate::{
+  peg::{context::ContextBuilder, error::ParserError, grammar::Grammar, history::History},
+  tree::cst::Tree,
+};
 
 pub struct Parser {}
 
@@ -33,4 +36,4 @@ impl Default for Parser {
   }
 }
 
-pub type ParserResult = Result<(), ParserError>;
+pub type ParserResult = Result<Tree, ParserError>;

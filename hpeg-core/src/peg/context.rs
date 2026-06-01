@@ -27,6 +27,14 @@ impl<'a> Context<'a> {
     self.input.clone()
   }
 
+  pub fn end_of_input(&self) -> Result<(), ParserError> {
+    if self.position > self.input.len() {
+      return Err(ParserError::EndOfInput);
+    }
+
+    Ok(())
+  }
+
   pub fn position(&self) -> usize {
     self.position
   }
@@ -156,6 +164,20 @@ mod tests {
     let ctx = Context::new("abc".to_string(), &grammar, &history);
     assert_eq!(ctx.position(), 0);
     assert_eq!(ctx.input(), "abc".to_string());
+  }
+
+  #[test]
+  fn test_context_end_of_input() {
+    let grammar = Grammar::default();
+    let history = History::default();
+    let mut ctx = Context::new("abc".to_string(), &grammar, &history);
+    assert!(ctx.end_of_input().is_ok());
+
+    ctx.set_position(3);
+    assert!(ctx.end_of_input().is_ok());
+
+    ctx.set_position(4);
+    assert!(ctx.end_of_input().is_err());
   }
 
   #[test]

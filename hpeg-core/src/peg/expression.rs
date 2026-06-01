@@ -1,6 +1,9 @@
 //! Expression
 
-use crate::peg::{context::Context, error::ParserError, parser::ParserResult};
+use crate::{
+  peg::{context::Context, error::ParserError, parser::ParserResult},
+  tree::cst::Tree,
+};
 
 pub trait Expression {
   fn evaluate(&self, ctx: &mut Context) -> ParserResult;
@@ -12,11 +15,13 @@ pub struct Char {
 
 impl Expression for Char {
   fn evaluate(&self, ctx: &mut Context) -> ParserResult {
+    ctx.end_of_input()?;
+
     match self.c == ctx.peek().unwrap() {
       true => {
         ctx.advance()?;
         ctx.set_choice_depth(0);
-        Ok(())
+        Ok(Tree::new_leaf(self.c.to_string()))
       }
       false => Err(ParserError::FailedToMatchChar(
         self.c.to_string(),
@@ -36,13 +41,17 @@ impl Expression for Choice {
     let history = ctx.history();
 
     for expr in &self.expressions {
-      if expr.evaluate(ctx).is_err() {
-        ctx.set_position(position);
-        ctx.set_history(history);
-        continue;
+      match expr.evaluate(ctx) {
+        Ok(node) => {
+          let tree = Tree::new_node("choice".to_string(), vec![node]);
+          return Ok(tree);
+        }
+        Err(_) => {
+          ctx.set_position(position);
+          ctx.set_history(history);
+          continue;
+        }
       }
-
-      return Ok(());
     }
 
     Err(ParserError::FailedToMatchChoice)
@@ -55,13 +64,16 @@ pub struct Sequence {
 
 impl Expression for Sequence {
   fn evaluate(&self, ctx: &mut Context) -> ParserResult {
+    let mut nodes = Vec::new();
+
     for expr in &self.expressions {
-      if expr.evaluate(ctx).is_err() {
-        return Err(ParserError::FailedToMatchSequence);
+      match expr.evaluate(ctx) {
+        Ok(node) => nodes.push(node),
+        Err(e) => return Err(e),
       }
     }
 
-    Ok(())
+    Ok(Tree::new_node("sequence".to_string(), nodes))
   }
 }
 
@@ -79,7 +91,13 @@ impl Expression for Named {
     ctx.set_current_rule(self.name.to_string());
     ctx.increment_choice_depth();
 
-    rule.expression().evaluate(ctx)
+    match rule.expression().evaluate(ctx) {
+      Ok(node) => {
+        ctx.set_choice_depth(0);
+        Ok(Tree::new_node(self.name.to_string(), vec![node]))
+      }
+      Err(e) => Err(e),
+    }
   }
 }
 
