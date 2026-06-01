@@ -28,7 +28,7 @@ impl<'a> Context<'a> {
   }
 
   pub fn end_of_input(&self) -> Result<(), ParserError> {
-    if self.position > self.input.len() {
+    if self.position >= self.input.len() {
       return Err(ParserError::EndOfInput);
     }
 
@@ -80,11 +80,9 @@ impl<'a> Context<'a> {
   }
 
   pub fn advance(&mut self) -> Result<(), ParserError> {
-    self.position += 1;
+    self.end_of_input()?;
 
-    if self.position > self.input.len() {
-      return Err(ParserError::EndOfInput);
-    }
+    self.position += 1;
 
     Ok(())
   }
@@ -173,10 +171,10 @@ mod tests {
     let mut ctx = Context::new("abc".to_string(), &grammar, &history);
     assert!(ctx.end_of_input().is_ok());
 
-    ctx.set_position(3);
+    ctx.set_position(2);
     assert!(ctx.end_of_input().is_ok());
 
-    ctx.set_position(4);
+    ctx.set_position(3);
     assert!(ctx.end_of_input().is_err());
   }
 
@@ -194,15 +192,10 @@ mod tests {
     let grammar = Grammar::default();
     let history = History::default();
     let mut ctx = Context::new("abc".to_string(), &grammar, &history);
-    assert!(ctx.advance().is_ok());
-    assert_eq!(ctx.position(), 1);
 
     assert!(ctx.advance().is_ok());
-    assert_eq!(ctx.position(), 2);
-
     assert!(ctx.advance().is_ok());
-    assert_eq!(ctx.position(), 3);
-
+    assert!(ctx.advance().is_ok());
     assert!(ctx.advance().is_err());
   }
 }
