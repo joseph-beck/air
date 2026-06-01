@@ -1,5 +1,5 @@
 [workspace]
-members = ["hpeg-cli","hpeg-core"]
+members = ["air-cli", "air-core"]
 resolver = "3"
 
 [workspace.dependencies]

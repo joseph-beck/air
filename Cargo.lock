@@ -3,9 +3,9 @@
 version = 4
 
 [[package]]
-name = "hpeg-cli"
+name = "air-cli"
 version = "0.1.0"
 
 [[package]]
-name = "hpeg-core"
+name = "air-core"
 version = "0.1.0"

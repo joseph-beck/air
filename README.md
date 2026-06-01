@@ -1,3 +1,3 @@
-# hpeg
+# air
 
-historic peg, a history based productive peg parser implementation that parses left recursive expressions. focusing on zero copy. providing an extensible interface to write custom expressions.
+i'm terrible at naming things so i've named it after the stuff we breath. a programming language maybe hopefully?
