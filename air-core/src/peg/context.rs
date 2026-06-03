@@ -1,6 +1,6 @@
 //! Context
 
-use crate::peg::{error::ParserError, grammar::Grammar, history::History};
+use crate::peg::{error::ParserError, grammar::Grammar, history::History, packrat::Packrat};
 
 pub struct Context<'a> {
   input: String,
@@ -9,10 +9,11 @@ pub struct Context<'a> {
   current_rule: String,
   grammar: &'a Grammar,
   history: &'a History,
+  packrat: &'a Packrat,
 }
 
 impl<'a> Context<'a> {
-  pub fn new(input: String, grammar: &'a Grammar, history: &'a History) -> Self {
+  pub fn new(input: String, grammar: &'a Grammar, history: &'a History, packrat: &'a Packrat) -> Self {
     Self {
       input,
       position: 0,
@@ -20,6 +21,7 @@ impl<'a> Context<'a> {
       current_rule: String::new(),
       grammar,
       history,
+      packrat,
     }
   }
 
@@ -75,6 +77,14 @@ impl<'a> Context<'a> {
     self.history = history;
   }
 
+  pub fn packrat(&self) -> &'a Packrat {
+    self.packrat
+  }
+
+  pub fn set_packrat(&mut self, packrat: &'a Packrat) {
+    self.packrat = packrat;
+  }
+
   pub fn peek(&self) -> Option<char> {
     self.input.chars().nth(self.position)
   }
@@ -95,10 +105,11 @@ pub struct ContextBuilder<'a> {
   current_rule: String,
   grammar: &'a Grammar,
   history: &'a History,
+  packrat: &'a Packrat,
 }
 
 impl<'a> ContextBuilder<'a> {
-  pub fn new(grammar: &'a Grammar, history: &'a History) -> Self {
+  pub fn new(grammar: &'a Grammar, history: &'a History, packrat: &'a Packrat) -> Self {
     Self {
       input: String::new(),
       position: 0,
@@ -106,6 +117,7 @@ impl<'a> ContextBuilder<'a> {
       current_rule: String::new(),
       grammar,
       history,
+      packrat,
     }
   }
 
@@ -139,6 +151,11 @@ impl<'a> ContextBuilder<'a> {
     self
   }
 
+  pub fn packrat(mut self, packrat: &'a Packrat) -> Self {
+    self.packrat = packrat;
+    self
+  }
+
   pub fn build(self) -> Context<'a> {
     Context {
       input: self.input,
@@ -147,6 +164,7 @@ impl<'a> ContextBuilder<'a> {
       current_rule: self.current_rule,
       grammar: self.grammar,
       history: self.history,
+      packrat: self.packrat,
     }
   }
 }
@@ -159,7 +177,8 @@ mod tests {
   fn test_context_new() {
     let grammar = Grammar::default();
     let history = History::default();
-    let ctx = Context::new("abc".to_string(), &grammar, &history);
+    let packrat = Packrat::default();
+    let ctx = Context::new("abc".to_string(), &grammar, &history, &packrat);
     assert_eq!(ctx.position(), 0);
     assert_eq!(ctx.input(), "abc".to_string());
   }
@@ -168,7 +187,8 @@ mod tests {
   fn test_context_end_of_input() {
     let grammar = Grammar::default();
     let history = History::default();
-    let mut ctx = Context::new("abc".to_string(), &grammar, &history);
+    let packrat = Packrat::default();
+    let mut ctx = Context::new("abc".to_string(), &grammar, &history, &packrat);
     assert!(ctx.end_of_input().is_ok());
 
     ctx.set_position(2);
@@ -182,7 +202,8 @@ mod tests {
   fn test_context_peek() {
     let grammar = Grammar::default();
     let history = History::default();
-    let ctx = Context::new("abc".to_string(), &grammar, &history);
+    let packrat = Packrat::default();
+    let ctx = Context::new("abc".to_string(), &grammar, &history, &packrat);
 
     assert_eq!(ctx.peek(), Some('a'));
   }
@@ -191,7 +212,8 @@ mod tests {
   fn test_context_advance() {
     let grammar = Grammar::default();
     let history = History::default();
-    let mut ctx = Context::new("abc".to_string(), &grammar, &history);
+    let packrat = Packrat::default();
+    let mut ctx = Context::new("abc".to_string(), &grammar, &history, &packrat);
 
     assert!(ctx.advance().is_ok());
     assert!(ctx.advance().is_ok());

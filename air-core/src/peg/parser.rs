@@ -1,7 +1,7 @@
 //! Parser
 
 use crate::{
-  peg::{context::ContextBuilder, error::ParserError, grammar::Grammar, history::History},
+  peg::{context::ContextBuilder, error::ParserError, grammar::Grammar, history::History, packrat::Packrat},
   tree::cst::Tree,
 };
 
@@ -19,7 +19,9 @@ impl Parser {
 
     let history = History::default();
 
-    let mut ctx = ContextBuilder::new(&grammar, &history)
+    let packrat = Packrat::default();
+
+    let mut ctx = ContextBuilder::new(&grammar, &history, &packrat)
       .input(input)
       .position(0)
       .choice_depth(0)

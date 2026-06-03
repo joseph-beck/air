@@ -116,7 +116,7 @@ impl Expression for Named {
 
 #[cfg(test)]
 mod tests {
-  use crate::peg::{grammar::Grammar, history::History, rule::Rule};
+  use crate::peg::{grammar::Grammar, history::History, packrat::Packrat, rule::Rule};
 
   use super::*;
 
@@ -124,12 +124,13 @@ mod tests {
   fn test_char_evaluate() {
     let grammar = Grammar::default();
     let history = History::default();
-    let mut ctx = Context::new("a".to_string(), &grammar, &history);
+    let packrat = Packrat::default();
+    let mut ctx = Context::new("a".to_string(), &grammar, &history, &packrat);
     let expr = Char { c: 'a' };
 
     assert!(expr.evaluate(&mut ctx).is_ok());
 
-    let mut ctx = Context::new("b".to_string(), &grammar, &history);
+    let mut ctx = Context::new("b".to_string(), &grammar, &history, &packrat);
     let expr = Char { c: 'a' };
 
     assert!(expr.evaluate(&mut ctx).is_err());
@@ -139,21 +140,22 @@ mod tests {
   fn test_choice_evaluate() {
     let grammar = Grammar::default();
     let history = History::default();
-    let mut ctx = Context::new("a".to_string(), &grammar, &history);
+    let packrat = Packrat::default();
+    let mut ctx = Context::new("a".to_string(), &grammar, &history, &packrat);
     let expr = Choice {
       expressions: vec![Box::new(Char { c: 'a' }), Box::new(Char { c: 'b' })],
     };
 
     assert!(expr.evaluate(&mut ctx).is_ok());
 
-    let mut ctx = Context::new("b".to_string(), &grammar, &history);
+    let mut ctx = Context::new("b".to_string(), &grammar, &history, &packrat);
     let expr = Choice {
       expressions: vec![Box::new(Char { c: 'a' }), Box::new(Char { c: 'b' })],
     };
 
     assert!(expr.evaluate(&mut ctx).is_ok());
 
-    let mut ctx = Context::new("c".to_string(), &grammar, &history);
+    let mut ctx = Context::new("c".to_string(), &grammar, &history, &packrat);
     let expr = Choice {
       expressions: vec![Box::new(Char { c: 'a' }), Box::new(Char { c: 'b' })],
     };
@@ -165,14 +167,15 @@ mod tests {
   fn test_sequence_evaluate() {
     let grammar = Grammar::default();
     let history = History::default();
-    let mut ctx = Context::new("ab".to_string(), &grammar, &history);
+    let packrat = Packrat::default();
+    let mut ctx = Context::new("ab".to_string(), &grammar, &history, &packrat);
     let expr = Sequence {
       expressions: vec![Box::new(Char { c: 'a' }), Box::new(Char { c: 'b' })],
     };
 
     assert!(expr.evaluate(&mut ctx).is_ok());
 
-    let mut ctx = Context::new("ac".to_string(), &grammar, &history);
+    let mut ctx = Context::new("ac".to_string(), &grammar, &history, &packrat);
     let expr = Sequence {
       expressions: vec![Box::new(Char { c: 'a' }), Box::new(Char { c: 'b' })],
     };
@@ -184,14 +187,15 @@ mod tests {
   fn test_not_evaluate() {
     let grammar = Grammar::new(vec![]);
     let history = History::default();
-    let mut ctx = Context::new("a".to_string(), &grammar, &history);
+    let packrat = Packrat::default();
+    let mut ctx = Context::new("a".to_string(), &grammar, &history, &packrat);
     let expr = Not {
       expression: Box::new(Char { c: 'a' }),
     };
 
     assert!(expr.evaluate(&mut ctx).is_err());
 
-    let mut ctx = Context::new("a".to_string(), &grammar, &history);
+    let mut ctx = Context::new("a".to_string(), &grammar, &history, &packrat);
     let expr = Not {
       expression: Box::new(Char { c: 'b' }),
     };
@@ -203,14 +207,15 @@ mod tests {
   fn test_named_evaluate() {
     let grammar = Grammar::new(vec![]);
     let history = History::default();
-    let mut ctx = Context::new("a".to_string(), &grammar, &history);
+    let packrat = Packrat::default();
+    let mut ctx = Context::new("a".to_string(), &grammar, &history, &packrat);
     let expr = Named { name: "a".to_string() };
 
     assert!(expr.evaluate(&mut ctx).is_err());
 
     let rule = Rule::new("a".to_string(), Box::new(Char { c: 'a' }));
     let grammar = Grammar::new(vec![rule]);
-    let mut ctx = Context::new("a".to_string(), &grammar, &history);
+    let mut ctx = Context::new("a".to_string(), &grammar, &history, &packrat);
     let expr = Named { name: "a".to_string() };
 
     assert!(expr.evaluate(&mut ctx).is_ok());
