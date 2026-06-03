@@ -4,11 +4,11 @@ use crate::peg::expression::Expression;
 
 pub struct Rule {
   name: String,
-  expression: Box<dyn Expression>,
+  expression: Expression,
 }
 
 impl Rule {
-  pub fn new(name: String, expression: Box<dyn Expression>) -> Self {
+  pub fn new(name: String, expression: Expression) -> Self {
     Self { name, expression }
   }
 
@@ -16,7 +16,7 @@ impl Rule {
     &self.name
   }
 
-  pub fn expression(&self) -> &Box<dyn Expression> {
+  pub fn expression(&self) -> &Expression {
     &self.expression
   }
 }
