@@ -1,0 +1,9 @@
+interface ITest {
+  double(i32): i32
+}
+
+struct Doubler impl ITest {}
+
+fn (d Doubler) double(n: i32): i32 {
+  return n * 2
+}

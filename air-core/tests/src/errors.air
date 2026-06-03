@@ -1,0 +1,19 @@
+pub fn errors(): void {
+  err_fn := (n: i32): (bool, error) => {
+    if n % 2 == 0 {
+      return true, nil
+    } else {
+      return false, error.New("fail")
+    }
+  }
+
+  ok, err := err_fn(2)
+  if err {
+    println(ok, err)
+  }
+
+  ok, err := err_fn(1)
+  if err {
+    println(ok, err)
+  }
+}
